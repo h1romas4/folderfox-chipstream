@@ -381,6 +381,7 @@ fn preview(id: &Value, path: &Path) {
                 }),
                 "body": m.comment.clone().unwrap_or_default(),
                 "properties": properties,
+                "playback": if matches!(info.format, "VGM" | "MDX") { Some("chipstream") } else { None },
                 "truncated": false,
                 "error": "",
             }));

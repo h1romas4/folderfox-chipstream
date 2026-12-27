@@ -68,6 +68,7 @@ fn vgm_and_vgz_previews_and_columns() {
     ]);
     assert_eq!(responses.len(), 6);
     for response in &responses[..3] {
+        assert_eq!(response["playback"], "chipstream");
         assert_eq!(response["title"], "Track");
         assert_eq!(response["body"], "Comment");
         assert_eq!(response["properties"][0], json!(["Format", "VGM"]));
@@ -131,6 +132,7 @@ fn mdx_preview_columns_and_case_insensitive_pdx() {
     ]);
     assert_eq!(responses.len(), 4);
     assert_eq!(responses[0]["title"], "MDX Track");
+    assert_eq!(responses[0]["playback"], "chipstream");
     assert_properties(
         &responses[0],
         &[
@@ -228,6 +230,7 @@ fn s98_metadata_devices_and_loop_length() {
     ]);
     assert_eq!(responses.len(), 5);
     assert_eq!(responses[0]["title"], "Song");
+    assert!(responses[0]["playback"].is_null());
     assert_eq!(responses[0]["body"], "Notes");
     assert_properties(
         &responses[0],
@@ -310,6 +313,7 @@ fn xgm_preview_columns_and_errors() {
     ]);
     assert_eq!(responses.len(), 4);
     assert_eq!(responses[0]["title"], "Track One");
+    assert!(responses[0]["playback"].is_null());
     assert_eq!(responses[0]["body"], "Notes");
     assert_properties(
         &responses[0],
