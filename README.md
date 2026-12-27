@@ -4,6 +4,8 @@
 S98, and XGM v1 files in columns and previews. For multi-track XGM files, metadata
 and length are shown for the first track.
 
+![FolderFox chipstream plugin](assets/images/folderfox-chipstream-01.png)
+
 ## Build the plugin
 
 Requires Rust.
