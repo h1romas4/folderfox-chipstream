@@ -3,10 +3,11 @@
 [FolderFox](https://github.com/kitsuneorg/folderfox) plugin that uses chipstream to display metadata for VGM, VGZ, MDX,
 S98, and XGM v1 files in columns and previews. 
 
-VGM, VGZ, and MDX previews can also request audio playback in a compatible
+VGM, VGZ, MDX, S98, and XGM v1 previews can also request audio playback in a compatible
 FolderFox build. This requires Linux, FolderFox built with
 `--features gstreamer-playback`, and an installed `chipstreamsrc` GStreamer
-plugin. S98 and XGM remain metadata-only.
+plugin supporting these formats. S98 playback supports uncompressed files; XGM
+playback uses the first track.
 
 ![FolderFox chipstream plugin](assets/images/folderfox-chipstream-01.png)
 

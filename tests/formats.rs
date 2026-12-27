@@ -230,7 +230,7 @@ fn s98_metadata_devices_and_loop_length() {
     ]);
     assert_eq!(responses.len(), 5);
     assert_eq!(responses[0]["title"], "Song");
-    assert!(responses[0]["playback"].is_null());
+    assert_eq!(responses[0]["playback"], "chipstream");
     assert_eq!(responses[0]["body"], "Notes");
     assert_properties(
         &responses[0],
@@ -313,7 +313,7 @@ fn xgm_preview_columns_and_errors() {
     ]);
     assert_eq!(responses.len(), 4);
     assert_eq!(responses[0]["title"], "Track One");
-    assert!(responses[0]["playback"].is_null());
+    assert_eq!(responses[0]["playback"], "chipstream");
     assert_eq!(responses[0]["body"], "Notes");
     assert_properties(
         &responses[0],
@@ -338,6 +338,40 @@ fn xgm_preview_columns_and_errors() {
         "0:01.00 (loop 0:00.50)"
     );
     assert_eq!(rows[path_string(&plain)]["title"], "");
+}
+
+#[test]
+#[ignore = "requires gst-launch-1.0 and chipstreamsrc with S98 and XGM support"]
+fn s98_and_xgm_play_through_gstreamer() {
+    let fixtures = Fixtures::new();
+    let mut s98 = S98Builder::new(S98Header::new(S98Version::V3));
+    s98.push(S98Command::Wait(100));
+    let s98 = fixtures.write("song.S98", &s98.finalize().unwrap().to_bytes().unwrap());
+    let xgm = fixtures.write("song.XGM", &xgm(XgmTiming::Ntsc, false, None));
+
+    for path in [&s98, &xgm] {
+        let response = run_plugin([json!({"type": "preview", "id": 1, "path": path_string(path)})]);
+        assert_eq!(response[0]["playback"], "chipstream");
+        let output = std::process::Command::new("gst-launch-1.0")
+            .args(["-q", "chipstreamsrc"])
+            .arg(format!("location={}", path_string(path)))
+            .args([
+                "!",
+                "audioconvert",
+                "!",
+                "audioresample",
+                "!",
+                "fakesink",
+                "sync=false",
+            ])
+            .output()
+            .expect("start gst-launch-1.0");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 }
 
 #[test]
