@@ -96,6 +96,7 @@ struct Info {
     chips: Vec<String>,
     length: Option<String>,
     format: &'static str,
+    version: Option<String>,
     extra: Vec<(&'static str, String)>,
 }
 
@@ -207,6 +208,7 @@ fn probe(path: &Path) -> Result<Info, String> {
                 chips: vec!["YM2612".into(), "SN76489".into()],
                 length,
                 format: "XGM",
+                version: None,
                 extra,
             })
         }
@@ -226,6 +228,7 @@ fn probe(path: &Path) -> Result<Info, String> {
                 chips,
                 length,
                 format: "MDX",
+                version: None,
                 extra,
             })
         }
@@ -285,6 +288,7 @@ fn probe(path: &Path) -> Result<Info, String> {
                 chips,
                 length,
                 format: "S98",
+                version: None,
                 extra: Vec::new(),
             })
         }
@@ -323,6 +327,11 @@ fn probe(path: &Path) -> Result<Info, String> {
                 chips,
                 length,
                 format: "VGM",
+                version: Some(format!(
+                    "{:x}.{:02x}",
+                    header.version >> 8,
+                    header.version & 0xff
+                )),
                 extra: Vec::new(),
             })
         }
@@ -341,6 +350,9 @@ fn preview(id: &Value, path: &Path) {
         Ok(info) => {
             let m = &info.metadata;
             let mut properties: Vec<Value> = vec![json!(["Format", info.format])];
+            if let Some(version) = &info.version {
+                properties.push(json!(["Version", version]));
+            }
             for (label, value) in [
                 ("Title", &m.title),
                 ("Game", &m.album),

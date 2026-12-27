@@ -1,8 +1,7 @@
 # folderfox-chipstream
 
 [FolderFox](https://github.com/kitsuneorg/folderfox) plugin that uses chipstream to display metadata for VGM, VGZ, MDX,
-S98, and XGM v1 files in columns and previews. For multi-track XGM files, metadata
-and length are shown for the first track.
+S98, and XGM v1 files in columns and previews. 
 
 ![FolderFox chipstream plugin](assets/images/folderfox-chipstream-01.png)
 

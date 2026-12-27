@@ -29,6 +29,7 @@ fn assert_properties(response: &Value, expected: &[Value]) {
 fn vgm_and_vgz_previews_and_columns() {
     let fixtures = Fixtures::new();
     let mut builder = VgmBuilder::new();
+    builder.set_version(0x172);
     builder.register_chip(Chip::Ym2612, Instance::Primary, 7_670_454);
     builder.register_chip(Chip::Sn76489, Instance::Primary, 3_579_545);
     builder
@@ -49,7 +50,9 @@ fn vgm_and_vgz_previews_and_columns() {
     let vgm = fixtures.write("song.vgm", &bytes);
     let vgz = fixtures.write("song.VGZ", &compressed);
     let gzip_vgm = fixtures.write("compressed.vgm", &compressed);
-    let empty: Vec<u8> = VgmBuilder::new().finalize().try_into().unwrap();
+    let mut untagged_builder = VgmBuilder::new();
+    untagged_builder.set_version(0x101);
+    let empty: Vec<u8> = untagged_builder.finalize().try_into().unwrap();
     let untagged = fixtures.write("untagged.vgm", &empty);
     let invalid = fixtures.write("bad.vgz", b"not gzip");
     let responses = run_plugin([
@@ -67,6 +70,8 @@ fn vgm_and_vgz_previews_and_columns() {
     for response in &responses[..3] {
         assert_eq!(response["title"], "Track");
         assert_eq!(response["body"], "Comment");
+        assert_eq!(response["properties"][0], json!(["Format", "VGM"]));
+        assert_eq!(response["properties"][1], json!(["Version", "1.72"]));
         assert_properties(
             response,
             &[
@@ -79,6 +84,7 @@ fn vgm_and_vgz_previews_and_columns() {
         );
     }
     assert_eq!(responses[3]["title"], "untagged.vgm");
+    assert_eq!(responses[3]["properties"][1], json!(["Version", "1.01"]));
     assert_properties(&responses[3], &[json!(["Format", "VGM"])]);
     assert!(!responses[4]["error"].as_str().unwrap().is_empty());
     let rows = responses[5]["rows"].as_object().unwrap();
@@ -136,6 +142,13 @@ fn mdx_preview_columns_and_case_insensitive_pdx() {
         ],
     );
     assert_eq!(responses[1]["title"], "untagged.mdx");
+    assert!(
+        !responses[1]["properties"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|property| property[0] == "Version")
+    );
     assert_properties(
         &responses[1],
         &[json!(["Format", "MDX"]), json!(["Chips", "YM2151"])],
