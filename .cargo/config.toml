@@ -1,0 +1,2 @@
+[alias]
+plugin-build = "run --package xtask --"
